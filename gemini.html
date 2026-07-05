@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>StudyOS - Admin Dashboard</title>
+  <link rel="stylesheet" href="gemini.css">
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+<body>
+
+  <div class="admin-container">
+    <div class="sidebar">
+      <h2>StudyOS Admin</h2>
+      <button class="menu-btn active" onclick="switchTab('blast')">🚀 Game Blast</button>
+      <button class="menu-btn" onclick="switchTab('block')">📦 Game Block</button>
+      <button class="menu-btn" onclick="switchTab('match')">🧩 Game Match</button>
+      <button class="menu-btn" onclick="switchTab('card')">🃏 Game Card</button>
+    </div>
+
+    <div class="main-content">
+      
+      <div id="tab-blast" class="tab-panel active">
+        <div class="panel-header">
+          <h3>Quản lý Game Blast (Trắc nghiệm)</h3>
+          <button class="btn-primary" id="openBlastBuilderBtn">Thêm Bộ Blast Mới</button>
+        </div>
+        <input type="text" id="blastSetsSearch" placeholder="Tìm kiếm bộ Blast...">
+        <div class="set-list" id="blastSetsList"></div>
+      </div>
+
+      <div id="tab-block" class="tab-panel">
+        <div class="panel-header">
+          <h3>Quản lý Game Block (Phân loại nhóm)</h3>
+          <button class="btn-primary" id="openBlockBuilderBtn">Thêm Bộ Block Mới</button>
+        </div>
+        <input type="text" id="blockSetsSearch" placeholder="Tìm kiếm bộ Block...">
+        <div class="set-list" id="blockSetsList"></div>
+      </div>
+
+      <div id="tab-match" class="tab-panel">
+        <div class="panel-header">
+          <h3>Quản lý Game Match (Ghép cặp từ)</h3>
+          <button class="btn-primary" id="openMatchBuilderBtn">Thêm Bộ Match Mới</button>
+        </div>
+        <input type="text" id="matchSetsSearch" placeholder="Tìm kiếm bộ Match...">
+        <div class="set-list" id="matchSetsList"></div>
+      </div>
+
+      <div id="tab-card" class="tab-panel">
+        <div class="panel-header">
+          <h3>Quản lý Game Card (Lật thẻ tìm cặp)</h3>
+          <button class="btn-primary" id="openCardGameBuilderBtn">Thêm Bộ Card Mới</button>
+        </div>
+        <input type="text" id="cardGameSetsSearch" placeholder="Tìm kiếm bộ Card...">
+        <div class="set-list" id="cardGameSetsList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="blastBuilderModal" class="modal">
+    <div class="modal-content">
+      <h4 id="blastModalHeading">Tạo bộ Blast mới</h4>
+      <input type="text" id="blastSetTitle" placeholder="Nhập tiêu đề bộ game...">
+      <input type="text" id="blastSetDescription" placeholder="Mô tả ngắn...">
+      <div id="blastQuestionsList"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="addBlastQuestionBtn">+ Thêm câu hỏi</button>
+        <button class="btn-primary" id="saveBlastSetBtn">Lưu lại</button>
+        <button class="btn-sec" id="closeBlastBuilderBtn">Đóng</button>
+      </div>
+      <p class="error-text" id="blastError"></p>
+    </div>
+  </div>
+
+  <div id="blockBuilderModal" class="modal">
+    <div class="modal-content">
+      <h4 id="blockModalHeading">Tạo bộ Block mới</h4>
+      <input type="text" id="blockSetTitle" placeholder="Tiêu đề bộ game...">
+      <input type="text" id="blockSetDescription" placeholder="Mô tả...">
+      <h5>Các nhóm phân loại:</h5>
+      <div id="blockBinsList" class="bins-container"></div>
+      <button class="btn-sec" id="addBlockBinBtn">+ Thêm nhóm</button>
+      <h5>Các từ khóa (Items):</h5>
+      <div id="blockItemsList"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="addBlockItemBtn">+ Thêm từ khóa</button>
+        <button class="btn-primary" id="saveBlockSetBtn">Lưu lại</button>
+        <button class="btn-sec" id="closeBlockBuilderBtn">Đóng</button>
+      </div>
+      <p class="error-text" id="blockError"></p>
+    </div>
+  </div>
+
+  <div id="matchBuilderModal" class="modal">
+    <div class="modal-content">
+      <h4 id="matchModalHeading">Tạo bộ Match mới</h4>
+      <input type="text" id="matchSetTitle" placeholder="Tiêu đề bộ game Match...">
+      <input type="text" id="matchSetDescription" placeholder="Mô tả...">
+      <div id="matchPairsList"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="addMatchPairBtn">+ Thêm cặp từ</button>
+        <button class="btn-primary" id="saveMatchSetBtn">Lưu lại</button>
+        <button class="btn-sec" id="closeMatchBuilderBtn">Đóng</button>
+      </div>
+      <p class="error-text" id="matchError"></p>
+    </div>
+  </div>
+
+  <div id="cardGameBuilderModal" class="modal">
+    <div class="modal-content">
+      <h4 id="cardGameModalHeading">Tạo bộ Game Card mới</h4>
+      <input type="text" id="cardGameSetTitle" placeholder="Tiêu đề bộ game Card...">
+      <input type="text" id="cardGameSetDescription" placeholder="Mô tả...">
+      <div id="cardGamePairsList"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="addCardGamePairBtn">+ Thêm cặp thẻ bài</button>
+        <button class="btn-primary" id="saveCardGameSetBtn">Lưu lại</button>
+        <button class="btn-sec" id="closeCardGameBuilderBtn">Đóng</button>
+      </div>
+      <p class="error-text" id="cardGameError"></p>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

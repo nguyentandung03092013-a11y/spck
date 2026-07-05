@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CineVerse — Film Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          neon: '#7C3AED',
+          gold: '#FBBF24',
+          ink: '#0B1020'
+        },
+        boxShadow: {
+          glow: '0 0 30px rgba(124,58,237,.35)'
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(124,58,237,.25), transparent 30%),
+      radial-gradient(circle at top right, rgba(34,211,238,.16), transparent 25%),
+      linear-gradient(180deg, #070B16 0%, #0B1020 55%, #050814 100%);
+    color:#E5E7EB;
+  }
+  .glass {
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .gridbg {
+    background-image:
+      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .filmstrip { position: relative; }
+  .filmstrip:before,.filmstrip:after{
+    content:'';
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:16px;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,.16) 0 12px, transparent 12px 24px);
+    opacity:.25;
+  }
+  .filmstrip:before{ left:-20px; }
+  .filmstrip:after{ right:-20px; }
+  .card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 15px 40px rgba(0,0,0,.35);
+  }
+  .card { transition: all .25s ease; }
+</style>
+</head>
+<body class="min-h-screen">
+  <div class="fixed inset-0 pointer-events-none gridbg opacity-70"></div>
+
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 shadow-glow grid place-items-center text-white font-black">C</div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight">CineVerse</h1>
+          <p class="text-xs text-slate-400">Discover, rate, and build your movie universe.</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#discover" class="hover:text-white">Discover</a>
+        <a href="#library" class="hover:text-white">Library</a>
+        <a href="#tools" class="hover:text-white">Tools</a>
+        <a href="#timeline" class="hover:text-white">Timeline</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="themeBtn" class="px-4 py-2 rounded-xl glass hover:bg-white/10">Glow Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+      <div class="grid lg:grid-cols-2 gap-8 items-center">
+        <div class="space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs text-cyan-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Interactive film platform
+          </div>
+          <h2 class="text-5xl sm:text-6xl font-black tracking-tight leading-tight">A beautiful website for movie lovers.</h2>
+          <p class="text-lg text-slate-300 max-w-xl">
+            Browse films, search instantly, rate your favorites, build a watchlist, compare stats, and explore curated genres—all in one cinematic experience.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#discover" class="px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-semibold shadow-glow">Start Exploring</a>
+            <a href="#tools" class="px-5 py-3 rounded-xl glass font-semibold hover:bg-white/10">Open Film Tools</a>
+          </div>
+          <div class="flex gap-4 text-sm text-slate-400">
+            <div><span class="block text-2xl font-bold text-white">120+</span> films</div>
+            <div><span class="block text-2xl font-bold text-white">8</span> genres</div>
+            <div><span class="block text-2xl font-bold text-white">Live</span> filtering</div>
+          </div>
+        </div>
+
+        <div class="relative filmstrip">
+          <div class="glass rounded-[2rem] p-5 shadow-2xl">
+            <div class="aspect-[16/10] rounded-[1.5rem] overflow-hidden relative bg-gradient-to-br from-violet-700 via-slate-900 to-cyan-900">
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,.25),transparent_20%),radial-gradient(circle_at_70%_30%,rgba(251,191,36,.18),transparent_22%),radial-gradient(circle_at_50%_80%,rgba(34,211,238,.15),transparent_25%)]"></div>
+              <div class="absolute inset-0 flex items-end p-6">
+                <div class="max-w-md">
+                  <span class="text-xs uppercase tracking-[.35em] text-cyan-200/80">Featured premiere</span>
+                  <h3 class="text-4xl font-black mt-2">Neon Horizon</h3>
+                  <p class="text-slate-200 mt-2">
+                    A visually stunning sci-fi drama about memory, music, and the price of rewriting the past.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4 text-center">
+              <div class="glass rounded-2xl p-3"><div class="text-2xl font-bold text-gold">8.9</div><div class="text-xs text-slate-400">rating</div></div>
+              <div class="glass rounded-2xl p-3"><div class="text-2xl font-bold text-cyan-300">HD</div><div class="text-xs text-slate-400">trailers</div></div>
+              <div class="glass rounded-2xl p-3"><div class="text-2xl font-bold text-emerald-300">∞</div><div class="text-xs text-slate-400">watchlist</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="discover" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div>
+          <h3 class="text-3xl font-bold">Discover films</h3>
+          <p class="text-slate-400">Search, sort, and filter a dynamic movie catalog.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="search" placeholder="Search title, genre, director..." class="w-full sm:w-80 px-4 py-3 rounded-xl bg-slate-900/70 border border-white/10 outline-none focus:border-cyan-400" />
+          <select id="genreFilter" class="px-4 py-3 rounded-xl bg-slate-900/70 border border-white/10 outline-none focus:border-cyan-400">
+            <option value="All">All genres</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stats" class="grid sm:grid-cols-3 gap-4 mb-6"></div>
+      <div id="movieGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+    </section>
+
+    <section id="library" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 glass rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-2xl font-bold">Your watchlist</h3>
+          <button id="clearWatchlist" class="text-sm px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10">Clear</button>
+        </div>
+        <div id="watchlist" class="space-y-3"></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 space-y-4" id="tools">
+        <h3 class="text-2xl font-bold">Film tools</h3>
+        <div class="space-y-3">
+          <label class="block text-sm text-slate-400">Add a custom movie</label>
+          <input id="customTitle" class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-white/10" placeholder="Movie title" />
+          <input id="customGenre" class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-white/10" placeholder="Genre" />
+          <button id="addMovie" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 font-semibold">Add to catalog</button>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-white/10">
+          <label class="block text-sm text-slate-400">Build a mini review</label>
+          <textarea id="reviewText" rows="4" class="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-white/10" placeholder="Write a quick review..."></textarea>
+          <button id="saveReview" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-500 font-semibold">Save review</button>
+          <div id="reviewList" class="text-sm text-slate-300 space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="glass rounded-3xl p-6">
+        <h3 class="text-2xl font-bold mb-4">Cinematic timeline</h3>
+        <div class="grid md:grid-cols-4 gap-4 text-sm">
+          <div class="p-4 rounded-2xl bg-white/5"><div class="text-cyan-300 font-bold">1895</div><p>Birth of projected moving pictures.</p></div>
+          <div class="p-4 rounded-2xl bg-white/5"><div class="text-cyan-300 font-bold">1927</div><p>Sound transforms the movie experience.</p></div>
+          <div class="p-4 rounded-2xl bg-white/5"><div class="text-cyan-300 font-bold">1977</div><p>Blockbusters reshape global cinema culture.</p></div>
+          <div class="p-4 rounded-2xl bg-white/5"><div class="text-cyan-300 font-bold">Today</div><p>Streaming, AI, and interactivity redefine storytelling.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const initialMovies = [
+  {title:'Neon Horizon', genre:'Sci-Fi', director:'A. Vega', year:2026, rating:8.9, runtime:142, mood:'Epic'},
+  {title:'Velvet Rain', genre:'Drama', director:'M. Chen', year:2024, rating:8.1, runtime:118, mood:'Emotional'},
+  {title:'Midnight Circuit', genre:'Thriller', director:'L. Karim', year:2025, rating:8.6, runtime:126, mood:'Tense'},
+  {title:'Golden Frame', genre:'Adventure', director:'R. Stone', year:2023, rating:7.9, runtime:131, mood:'Energetic'},
+  {title:'Paper Moons', genre:'Romance', director:'E. Park', year:2022, rating:8.3, runtime:104, mood:'Warm'},
+  {title:'After the Credits', genre:'Comedy', director:'S. Okafor', year:2025, rating:8.0, runtime:97, mood:'Playful'},
+  {title:'Static Kingdom', genre:'Fantasy', director:'N. Flores', year:2021, rating:8.7, runtime:151, mood:'Mythic'},
+  {title:'Concrete Sun', genre:'Action', director:'T. Ali', year:2024, rating:7.8, runtime:129, mood:'Bold'}
+];
+
+let movies = [...initialMovies];
+let watchlist = JSON.parse(localStorage.getItem('watchlist') || '[]');
+let reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+
+const colors = [
+  'from-violet-600 to-fuchsia-600',
+  'from-cyan-600 to-blue-600',
+  'from-emerald-500 to-teal-500',
+  'from-amber-500 to-orange-500'
+];
+
+const grid = document.getElementById('movieGrid');
+const genreFilter = document.getElementById('genreFilter');
+const search = document.getElementById('search');
+const stats = document.getElementById('stats');
+const watchlistEl = document.getElementById('watchlist');
+const reviewList = document.getElementById('reviewList');
+
+function uniqGenres() {
+  return ['All', ...new Set(movies.map(m => m.genre))];
+}
+
+function renderFilters() {
+  genreFilter.innerHTML = uniqGenres().map(g => `<option value="${g}">${g}</option>`).join('');
+}
+
+function filtered() {
+  const q = search.value.toLowerCase().trim();
+  const g = genreFilter.value;
+  return movies.filter(m =>
+    (g === 'All' || m.genre === g) &&
+    [m.title, m.genre, m.director, m.mood, String(m.year)].join(' ').toLowerCase().includes(q)
+  );
+}
+
+function movieCard(m, i) {
+  const saved = watchlist.includes(m.title);
+  return `
+  <article class="card glass rounded-3xl p-5 overflow-hidden">
+    <div class="h-40 rounded-2xl bg-gradient-to-br ${colors[i % colors.length]} relative overflow-hidden">
+      <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_20%_20%,white,transparent_30%),radial-gradient(circle_at_80%_30%,rgba(255,255,255,.9),transparent_18%),radial-gradient(circle_at_50%_80%,rgba(255,255,255,.3),transparent_25%)]"></div>
+      <div class="absolute bottom-3 left-3 text-xs uppercase tracking-[.25em] text-white/80">${m.genre}</div>
+    </div>
+    <div class="mt-4 space-y-2">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h4 class="text-xl font-bold">${m.title}</h4>
+          <p class="text-sm text-slate-400">${m.director} • ${m.year}</p>
+        </div>
+        <div class="px-2 py-1 rounded-lg bg-white/5 text-gold font-bold">${m.rating}</div>
+      </div>
+      <p class="text-sm text-slate-300">${m.mood} • ${m.runtime} min</p>
+      <div class="flex gap-2 pt-2">
+        <button class="flex-1 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10" onclick="toggleWatchlist('${m.title.replace(/'/g,"\\\\'")}')">${saved ? 'Saved' : 'Add'}</button>
+        <button class="px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600" onclick="rateMovie('${m.title.replace(/'/g,"\\\\'")}')">Rate</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderMovies() {
+  const list = filtered();
+  grid.innerHTML = list.map(movieCard).join('');
+  stats.innerHTML = [
+    {label:'Movies', value: movies.length},
+    {label:'Watchlist', value: watchlist.length},
+    {label:'Genres', value: new Set(movies.map(m => m.genre)).size}
+  ].map(s => `
+    <div class="glass rounded-2xl p-4">
+      <div class="text-sm text-slate-400">${s.label}</div>
+      <div class="text-3xl font-black mt-1">${s.value}</div>
+    </div>
+  `).join('');
+}
+
+function renderWatchlist() {
+  watchlistEl.innerHTML = watchlist.length
+    ? watchlist.map(t => `
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-white/5">
+        <span>${t}</span>
+        <button class="text-sm text-rose-300" onclick="removeWatch('${t.replace(/'/g,"\\\\'")}')">Remove</button>
+      </div>
+    `).join('')
+    : '<div class="text-slate-400">Your watchlist is empty.</div>';
+}
+
+function renderReviews() {
+  reviewList.innerHTML = reviews.length
+    ? reviews.slice().reverse().map(r => `<div class="p-3 rounded-2xl bg-white/5">${r}</div>`).join('')
+    : '<div class="text-slate-400">No reviews yet.</div>';
+}
+
+window.toggleWatchlist = (title) => {
+  watchlist = watchlist.includes(title) ? watchlist.filter(x => x !== title) : [...watchlist, title];
+  localStorage.setItem('watchlist', JSON.stringify(watchlist));
+  renderMovies();
+  renderWatchlist();
+};
+
+window.removeWatch = (title) => {
+  watchlist = watchlist.filter(x => x !== title);
+  localStorage.setItem('watchlist', JSON.stringify(watchlist));
+  renderMovies();
+  renderWatchlist();
+};
+
+window.rateMovie = (title) => {
+  const rating = prompt(`Rate ${title} from 1 to 10`);
+  if (rating === null) return;
+  alert(`${title} received a ${rating}/10 from you.`);
+};
+
+document.getElementById('clearWatchlist').onclick = () => {
+  watchlist = [];
+  localStorage.setItem('watchlist', '[]');
+  renderMovies();
+  renderWatchlist();
+};
+
+document.getElementById('addMovie').onclick = () => {
+  const t = document.getElementById('customTitle').value.trim();
+  const g = document.getElementById('customGenre').value.trim() || 'Indie';
+  if (!t) return;
+  movies.unshift({
+    title: t,
+    genre: g,
+    director: 'You',
+    year: new Date().getFullYear(),
+    rating: 8.0,
+    runtime: 110,
+    mood: 'New'
+  });
+  renderFilters();
+  renderMovies();
+};
+
+document.getElementById('saveReview').onclick = () => {
+  const txt = document.getElementById('reviewText').value.trim();
+  if (!txt) return;
+  reviews.push(txt);
+  localStorage.setItem('reviews', JSON.stringify(reviews));
+  document.getElementById('reviewText').value = '';
+  renderReviews();
+};
+
+search.oninput = renderMovies;
+genreFilter.onchange = renderMovies;
+document.getElementById('themeBtn').onclick = () => {
+  document.body.classList.toggle('bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,.12),transparent_30%),radial-gradient(circle_at_top_right,rgba(124,58,237,.18),transparent_25%),linear-gradient(180deg,#030712_0%,#0B1020_60%,#020617_100%)]');
+};
+
+renderFilters();
+renderMovies();
+renderWatchlist();
+renderReviews();
+</script>
+</body>
+</html>

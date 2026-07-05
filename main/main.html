@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Main</title>
+  <link rel="stylesheet" href="main.css">
+</head>
+<body>
+
+  <div id="usernameModalOverlay" class="username-modal-overlay">
+    <div class="username-modal-box">
+      
+      <span class="username-modal-brand">⬡ STUDYOS</span>
+      <div class="username-avatar-ring">
+        <div class="username-avatar-preview" id="usernameAvatarPreview">?</div>
+      </div>
+
+      <h2>Chào mừng đến với StudyOS</h2>
+      <p>Nhập tên của bạn để cá nhân hóa trải nghiệm học hóa học</p>
+
+      <div class="username-input-wrap">
+        <svg class="username-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20.5v-.5a8 8 0 0 1 16 0v.5"/></svg>
+        <input type="text" id="usernameInput" placeholder="VD: Minh Anh" maxlength="24" autocomplete="off" />
+      </div>
+
+      <button class="username-submit-btn" id="usernameSubmitBtn" style="margin-top: 20px;" >
+        <span>Bắt đầu học</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+
+    </div>
+  </div>
+
+  <div id="elementDetail" class="detail-page">
+    <div class="detail-box element-detail-box">
+        <button class="close-btn" onclick="closeElementDetail()">✕</button>
+        <div class="element-detail-layout">
+            <div class="element-detail-info-panel" id="elementDetailContent"></div>
+            <div class="element-3d-panel">
+                <div id="atomCanvas3D" class="atom-canvas"></div>
+                <div class="atom-controls">
+                    <button class="atom-control-btn" id="atomPlayPauseBtn" onclick="toggleAtomAnimation()">⏸</button>
+                    <button class="atom-control-btn" onclick="zoomAtom(-1, 0.22)">+</button>
+                    <button class="atom-control-btn" onclick="zoomAtom(1, 0.22)">−</button>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div id="flashcardDetail" class="detail-page">
+    <div class="detail-box">
+        <button class="close-btn" onclick="closeFlashcard()">✕</button>
+        <h1 id="detailTitle"></h1>
+        <div class="study-meta">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="study-stats">
+                <span class="stat-counter" id="cardCounter">1 / 1</span>
+                <span>
+                    <span class="stat-pill stat-learning" id="learningStat">↻ 0</span>
+                    <span class="stat-pill stat-known" id="knownStat">✓ 0</span>
+                </span>
+            </div>
+        </div>
+        <div class="study-stage" id="studyStage">
+            <button class="nav-arrow nav-prev" id="prevBtn" onclick="prevCard()" aria-label="Thẻ trước">‹</button>
+            <div class="flip-card" id="flipCard" onclick="flipCard()" tabindex="0" role="button" aria-label="Bấm để lật thẻ">
+                <div class="flip-card-inner" id="flipCardInner">
+                    <div class="flip-card-face flip-card-front">
+                        <span class="card-label">Câu hỏi</span>
+                        <div class="card-body" id="frontContent"></div>
+                        <span class="flip-hint">Bấm hoặc nhấn Space để xem đáp án</span>
+                    </div>
+                    <div class="flip-card-face flip-card-back">
+                        <span class="card-label card-label-back">Đáp án</span>
+                        <div class="card-body" id="backContent"></div>
+                        <div class="study-actions">
+                            <button class="action-btn action-learning" onclick="markCard(event,'learning')">↻ Cần ôn lại</button>
+                            <button class="action-btn action-known" onclick="markCard(event,'known')">✓ Đã biết</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="nav-arrow nav-next" id="nextBtn" onclick="nextCard()" aria-label="Thẻ sau">›</button>
+        </div>
+        <div class="study-footer">
+            <button class="control-btn" onclick="shuffleCards()">🔀 Xáo trộn</button>
+            <span class="kbd-hint">␣ Lật thẻ &nbsp;·&nbsp; ← → Chuyển thẻ &nbsp;·&nbsp; Esc Đóng</span>
+        </div>
+        <div class="completion-screen" id="completionScreen">
+            <div class="completion-icon">🎉</div>
+            <h2>Hoàn thành bộ thẻ!</h2>
+            <p id="completionStats"></p>
+            <button class="control-btn primary" onclick="restartStudy()">Học lại từ đầu</button>
+        </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="page-content active" data-page="home">
+      <div class="home-page">
+        <div class="home-header">
+          <p class="home-greeting" id="homeGreeting">Xin chào 👋</p>
+          <!-- <h1>StudyOS</h1> -->
+          <p class="home-subtitle">Chọn một mục để bắt đầu học hôm nay</p>
+        </div>
+        <!-- <div class="home-stats">
+          <div class="home-stat-card">
+            <span class="home-stat-value">118</span>
+            <span class="home-stat-label">Nguyên tố hóa học</span>
+          </div>
+          <div class="home-stat-card">
+            <span class="home-stat-value" id="homeFlashcardCount">–</span>
+            <span class="home-stat-label">Bộ Flashcard</span>
+          </div>
+          <div class="home-stat-card">
+            <span class="home-stat-value">3</span>
+            <span class="home-stat-label">Chế độ Games</span>
+          </div>
+        </div> -->
+        <div class="home-grid">
+          <button class="home-feature-card" data-target="periodic">
+            <div class="home-feature-icon home-icon-periodic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 3v18"/></svg>
+            </div>
+            <h3>Bảng tuần hoàn</h3>
+            <p>Khám phá 118 nguyên tố cùng mô hình nguyên tử 3D</p>
+          </button>
+          <button class="home-feature-card" data-target="flashcard">
+            <div class="home-feature-icon home-icon-flashcard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="13" height="9" rx="2"/><rect x="4" y="11" width="13" height="9" rx="2"/></svg>
+            </div>
+            <h3>Flashcard</h3>
+            <p>Ôn tập với thẻ ghi nhớ lật trang thông minh</p>
+          </button>
+          <button class="home-feature-card" data-target="games">
+            <div class="home-feature-icon home-icon-games">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v2M6 12h2"/><circle cx="15" cy="11" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg>
+            </div>
+            <h3>Games</h3>
+            <p>Học mà chơi với Blast, Block và Match</p>
+          </button>
+          <button class="home-feature-card" data-target="learn">
+            <div class="home-feature-icon home-icon-learn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5c2-1 5-1 7 0v14c-2-1-5-1-7 0V5Z"/><path d="M21 5c-2-1-5-1-7 0v14c2-1 5-1 7 0V5Z"/></svg>
+            </div>
+            <h3>Learn</h3>
+            <p>Bài học theo chủ đề (sắp ra mắt)</p>
+          </button>
+        </div>
+        <!-- <div class="home-secondary-grid">
+          <div class="home-highlight-card" id="homeElementCard"></div>
+          <div class="home-highlight-card home-tip-card">
+            <span class="home-highlight-label">💡 Mẹo học tập</span>
+            <p id="homeTipText"></p>
+          </div>
+        </div> -->
+      </div>
+    </section>
+
+    <!-- periodic -->
+    <section class="page-content" data-page="periodic">
+      <div class="periodic-page">
+        <div class="periodic-header">
+          <div class="periodic-title-block">
+            <h1>Bảng tuần hoàn hóa học</h1>
+            <p>118 nguyên tố · Bấm vào một nguyên tố để xem chi tiết</p>
+          </div>
+          <div class="periodic-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="elementSearch" placeholder="Tìm theo tên hoặc ký hiệu...">
+          </div>
+        </div>
+        <div class="category-legend" id="categoryLegend"></div>
+        <div class="periodic-scroll">
+          <div class="periodic-grid" id="periodicGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- games -->
+    <section class="page-content" data-page="games">
+      <div class="games-page">
+        <div class="games-header">
+          <h1>Games</h1>
+          <p>Chọn một chế độ chơi để ôn tập kiến thức theo cách thú vị hơn</p>
+        </div>
+        <div class="games-grid">
+          <div class="game-mode-card" data-mode="blast">
+            <div class="game-mode-icon game-icon-blast">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+            </div>
+            <h3>Blast</h3>
+            <p>Trả lời nhanh trước khi hết giờ để phá vỡ các nguyên tố trên màn hình.</p>
+            <button class="game-mode-play-btn" onclick="openGamePage('blast')">Chơi ngay →</button>
+          </div>
+          <div class="game-mode-card" data-mode="block">
+            <div class="game-mode-icon game-icon-block">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <h3>Block</h3>
+            <p>Phân loại nguyên tố vào đúng nhóm trước khi khối rơi xuống đáy.</p>
+            <button class="game-mode-play-btn" onclick="openGamePage('block')">Chơi ngay →</button>
+          </div>
+          <div class="game-mode-card" data-mode="match">
+            <div class="game-mode-icon game-icon-match">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="9" height="13" rx="2"/><rect x="12" y="7" width="9" height="13" rx="2"/></svg>
+            </div>
+            <h3>Match</h3>
+            <p>Lật thẻ tìm đúng cặp ký hiệu - tên nguyên tố giống nhau.</p>
+            <button class="game-mode-play-btn" onclick="openGamePage('match')">Chơi ngay →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- game match -->
+    <section class="page-content" data-page="game-match">
+      <div class="game-page">
+        <div class="game-page-header">
+          <button class="game-back-btn" onclick="closeGamePage()">← Quay lại</button>
+          <div class="game-page-hud">
+            <span class="game-hud-item">Lượt <strong id="matchMoves">0</strong></span>
+            <span class="game-hud-item">⏱ <strong id="matchTime">00:00</strong></span>
+            <span class="game-hud-item">Cặp <strong id="matchPairs">0 / 8</strong></span>
+            <button class="game-restart-btn" onclick="startMatchGame()">🔀 Chơi lại</button>
+          </div>
+        </div>
+        <div class="game-content">
+          <div class="match-grid" id="matchGrid"></div>
+          <div class="game-complete-overlay" id="matchCompleteScreen">
+            <div class="game-complete-box">
+              <div class="game-complete-icon">🎉</div>
+              <h2>Hoàn thành!</h2>
+              <p id="matchCompleteStats"></p>
+              <button class="control-btn primary" onclick="startMatchGame()">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- game blast -->
+    <section class="page-content" data-page="game-blast">
+      <div class="game-page">
+        <div class="game-page-header">
+          <button class="game-back-btn" onclick="closeGamePage()">← Quay lại</button>
+          <div class="game-page-hud">
+            <span class="game-hud-item">Điểm <strong id="blastScore">0</strong></span>
+            <span class="game-hud-item" id="blastLives">❤️❤️❤️</span>
+            <span class="game-hud-item blast-streak" id="blastStreak"></span>
+          </div>
+        </div>
+        <div class="game-content">
+          <div class="blast-arena">
+            <div class="blast-timer-track"><div class="blast-timer-bar" id="blastTimerBar"></div></div>
+            <p class="blast-prompt-label" id="blastPromptLabel">Đây là nguyên tố nào?</p>
+            <div class="blast-prompt" id="blastPrompt">Fe</div>
+            <div class="blast-options" id="blastOptions"></div>
+          </div>
+          <div class="game-complete-overlay" id="blastGameOverScreen">
+            <div class="game-complete-box">
+              <div class="game-complete-icon">💥</div>
+              <h2>Hết lượt!</h2>
+              <p>Điểm số: <strong id="blastFinalScore">0</strong></p>
+              <button class="control-btn primary" onclick="startBlastGame()">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- game block -->
+    <section class="page-content" data-page="game-block">
+      <div class="game-page">
+        <div class="game-page-header">
+          <button class="game-back-btn" onclick="closeGamePage()">← Quay lại</button>
+          <div class="game-page-hud">
+            <span class="game-hud-item">Điểm <strong id="blockScore">0</strong></span>
+            <span class="game-hud-item" id="blockLives">❤️❤️❤️</span>
+          </div>
+        </div>
+        <div class="game-content">
+          <div class="block-arena">
+            <div class="block-fall-track" id="blockFallTrack">
+              <div class="block-falling-card" id="blockFallingCard"></div>
+            </div>
+            <div class="block-bins">
+              <button class="block-bin" data-group="metal" onclick="answerBlock('metal')">Kim loại</button>
+              <button class="block-bin" data-group="nonmetal" onclick="answerBlock('nonmetal')">Phi kim</button>
+              <button class="block-bin" data-group="metalloid" onclick="answerBlock('metalloid')">Á kim</button>
+              <button class="block-bin" data-group="noble" onclick="answerBlock('noble')">Khí hiếm</button>
+            </div>
+          </div>
+          <div class="game-complete-overlay" id="blockGameOverScreen">
+            <div class="game-complete-box">
+              <div class="game-complete-icon">📦</div>
+              <h2>Hết lượt!</h2>
+              <p>Điểm số: <strong id="blockFinalScore">0</strong></p>
+              <button class="control-btn primary" onclick="startBlockGame()">Chơi lại</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- flashcard -->
+    <section class="page-content" data-page="flashcard">
+      <h2>Flashcard Library</h2>
+      <div id="flashcardList"></div>
+    </section>
+
+    <!-- learn -->
+    <section class="page-content" data-page="learn">
+      <div class="learn-page">
+        <div class="learn-header">
+          <h1>Learn</h1>
+          <p>Lộ trình bài học theo chủ đề — sắp ra mắt</p>
+        </div>
+        <div class="learn-roadmap">
+          <div class="learn-topic-card">
+            <span class="learn-topic-number">01</span>
+            <div class="learn-topic-body">
+              <h3>Cấu tạo nguyên tử</h3>
+              <p>Proton, neutron, electron và cách electron sắp xếp theo từng lớp.</p>
+            </div>
+            <span class="learn-topic-badge">Sắp ra mắt</span>
+          </div>
+          <div class="learn-topic-card">
+            <span class="learn-topic-number">02</span>
+            <div class="learn-topic-body">
+              <h3>Bảng tuần hoàn</h3>
+              <p>Quy luật biến đổi tính chất theo chu kỳ và nhóm nguyên tố.</p>
+            </div>
+            <span class="learn-topic-badge">Sắp ra mắt</span>
+          </div>
+          <div class="learn-topic-card">
+            <span class="learn-topic-number">03</span>
+            <div class="learn-topic-body">
+              <h3>Liên kết hóa học</h3>
+              <p>Liên kết ion, liên kết cộng hóa trị và liên kết kim loại.</p>
+            </div>
+            <span class="learn-topic-badge">Sắp ra mắt</span>
+          </div>
+          <div class="learn-topic-card">
+            <span class="learn-topic-number">04</span>
+            <div class="learn-topic-body">
+              <h3>Phản ứng hóa học</h3>
+              <p>Cân bằng phương trình và các loại phản ứng cơ bản.</p>
+            </div>
+            <span class="learn-topic-badge">Sắp ra mắt</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- hãy kêu AI làm phần settings thiết thực hơn,tắt mở các tính năng  -->
+    <!-- settings 
+    <section class="page-content" data-page="settings">
+      <div class="settings-page">
+        <div class="settings-header">
+          <h1>Settings</h1>
+          <p>Tùy chỉnh trải nghiệm học tập của bạn</p>
+        </div>
+        <div class="settings-group">
+          <h4 class="settings-group-title">Trải nghiệm học tập</h4>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <h5>Tự động xoay mô hình 3D</h5>
+              <p>Mô hình nguyên tử tự xoay nhẹ khi không tương tác</p>
+            </div>
+            <label class="settings-toggle">
+              <input type="checkbox" id="settingAutoRotate" checked>
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <h5>Lời nhắc học mỗi ngày</h5>
+              <p>Nhận thông báo nhắc ôn bài vào buổi tối</p>
+            </div>
+            <label class="settings-toggle">
+              <input type="checkbox" id="settingReminder">
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <h5>Hiệu ứng âm thanh</h5>
+              <p>Âm thanh khi lật thẻ hoặc trả lời đúng/sai</p>
+            </div>
+            <label class="settings-toggle">
+              <input type="checkbox" id="settingSound" checked>
+              <span class="settings-toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h4 class="settings-group-title">Thông tin ứng dụng</h4>
+          <div class="settings-info-row">
+            <span>Phiên bản</span>
+            <span>1.0.0</span>
+          </div>
+          <div class="settings-info-row">
+            <span>Nguyên tố đã thêm</span>
+            <span>118 / 118</span>
+          </div>
+        </div>
+      </div>
+    </section> -->
+
+    <!-- ai chat-->
+    <section class="page-content" data-page="ai-chat">
+      <div class="ai-chat-page">
+
+        <div class="ai-history-sidebar" id="aiHistorySidebar">
+          <div class="ai-history-top">
+            <span class="ai-history-title">Lịch sử</span>
+            <button class="ai-history-new-btn" id="aiNewChatSidebarBtn" title="Trò chuyện mới">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          
+          <div class="ai-history-list" id="aiHistoryList">
+            <p class="ai-history-empty-hint">Chưa có cuộc trò chuyện nào.</p>
+          </div>
+        </div>
+
+        <div class="ai-chat-main">
+          <div class="ai-chat-header">
+            <div class="ai-chat-header-left">
+
+              <button class="ai-sidebar-toggle sidebar-is-open" id="aiSidebarToggle" title="Ẩn lịch sử">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <path d="M9 3v18"/>
+                </svg>
+              </button>
+
+              <div class="ai-chat-header-info">
+                <div class="ai-avatar-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>
+                </div>
+                <div class="ai-chat-header-text">
+                  <h2>Trợ lý Hóa học</h2>
+                  <span class="ai-status"><span class="ai-status-dot"></span>Chạy local qua Ollama</span>
+                </div>
+              </div>
+
+            </div>
+            <button class="ai-new-chat-btn" id="aiNewChatBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Trò chuyện mới
+            </button>
+          </div>
+
+          <div class="ai-chat-body" id="aiChatBody">
+            <div class="ai-chat-empty" id="aiChatEmpty">
+              <div class="ai-empty-avatar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+              </div>
+              <h3 id="aiEmptyGreeting">Tôi có thể giúp gì cho bạn?</h3>
+              <p id="aiEmptySubtitle">Hỏi về bất kỳ chủ đề hóa học nào — từ cấu tạo nguyên tử đến phản ứng phức tạp.</p>
+              <div class="ai-suggestions" id="aiSuggestions"></div>
+            </div>
+            <div class="ai-chat-messages" id="aiChatMessages"></div>
+          </div>
+
+          <div class="ai-chat-input-bar">
+            <div class="ai-input-wrap">
+              <textarea id="aiChatInput" placeholder="Hỏi bất cứ điều gì về hóa học..." rows="1"></textarea>
+              <button class="ai-send-btn" id="aiSendBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+            <p class="ai-disclaimer">AI có thể đưa ra thông tin chưa chính xác — hãy kiểm tra lại với giáo viên hoặc SGK.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <nav class="sidebar">
+    <a class="nav-item active" data-page="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      <span class="tip">Home</span>
+    </a>
+    <a class="nav-item" data-page="periodic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 3v18"/></svg>
+      <span class="tip">Periodic Table</span>
+    </a>
+    <div class="nav-group" id="gamesGroup">
+      <a class="nav-item" data-page="games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v2M6 12h2"/><circle cx="15" cy="11" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg>
+        <span class="tip">Games</span>
+      </a>
+      <div class="game-submenu">
+        <button class="game-box" onclick="event.stopPropagation(); startGameMode('blast')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+          <span class="tip">Blast</span>
+        </button>
+        <button class="game-box" onclick="event.stopPropagation(); startGameMode('block')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="tip">Block</span>
+        </button>
+        <button class="game-box" onclick="event.stopPropagation(); startGameMode('match')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="9" height="13" rx="2"/><rect x="12" y="7" width="9" height="13" rx="2"/></svg>
+          <span class="tip">Match</span>
+        </button>
+      </div>
+    </div>
+    <a class="nav-item" data-page="flashcard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="13" height="9" rx="2"/><rect x="4" y="11" width="13" height="9" rx="2"/></svg>
+      <span class="tip">Flashcard</span>
+    </a>
+    <a class="nav-item" data-page="learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5c2-1 5-1 7 0v14c-2-1-5-1-7 0V5Z"/><path d="M21 5c-2-1-5-1-7 0v14c2-1 5-1 7 0V5Z"/></svg>
+      <span class="tip">Learn</span>
+    </a>
+    <a class="nav-item" data-page="ai-chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-1.9 5.4 8.5 8.5 0 0 1-9.62 2.56L3 21l1.55-4.65A8.5 8.5 0 0 1 12.5 3a8.38 8.38 0 0 1 6 2.5 8.38 8.38 0 0 1 2.5 6Z"/></svg>
+      <span class="tip">AI Chat</span>
+    </a>
+    <div class="divider"></div>
+    <a class="nav-item" data-page="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.97 7.97 0 0 0 0-2l2-1.5-2-3.4-2.4.8a8 8 0 0 0-1.7-1L15 3h-4l-.3 2.4a8 8 0 0 0-1.7 1l-2.4-.8-2 3.4L6.6 11a7.97 7.97 0 0 0 0 2l-2 1.5 2 3.4 2.4-.8a8 8 0 0 0 1.7 1L11 21h4l.3-2.4a8 8 0 0 0 1.7-1l2.4.8 2-3.4-2-1.5Z"/></svg>
+      <span class="tip">Settings</span>
+    </a>
+  </nav>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="atom-viewer.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
